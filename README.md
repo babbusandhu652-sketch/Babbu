@@ -4,7 +4,7 @@
 
 Shotline is a single HTML file for creators who want consistent characters, clear actions and a specific ending. It runs locally without an API key, account or build step. Templates assemble your instructions. The app does not call an AI model, translate your text or render a video.
 
-[Download Shotline](https://github.com/babbusandhu652-sketch/Babbu/raw/refs/heads/main/index.html) · [Report a problem](https://github.com/babbusandhu652-sketch/Babbu/issues) · [MIT licence](LICENSE)
+[Open the live demo](https://shotline-babbu.nettedniche512.chatgpt.site) · [Download Shotline](https://github.com/babbusandhu652-sketch/Babbu/raw/refs/heads/main/index.html) · [Report a problem](https://github.com/babbusandhu652-sketch/Babbu/issues) · [MIT licence](LICENSE)
 
 ## Start in a browser
 
@@ -12,6 +12,14 @@ Shotline is a single HTML file for creators who want consistent characters, clea
 2. Replace the example with a subject, an action and a location. English input works best alongside the English instructions.
 3. Choose a style, camera and duration. Select **Every 5 seconds** for six beats in a 30-second reel, or **Automatic pacing** for a shorter shot list.
 4. Enter the reveal, then click **Generate prompt**. Edit the output, copy it or download a TXT file. If clipboard access is blocked, use the browser’s Copy command on the selected text.
+
+## Work with individual clips
+
+Generate a prompt and select **Edit scenes**. Edit an action directly. The change appears in the full prompt and TXT download. **Copy clip** creates a standalone prompt with the clip duration, shared context and one action. Use **Copy all** for the complete timeline. Dialogue settings are shared across clips, so remove spoken lines from clips that should be silent.
+
+The JSON download contains one object per scene with start and end times in seconds, a time label, an action and a standalone prompt. The end time is exclusive. If you edit the full text, preserve the opening duration, TIMELINE and AUDIO headings and consecutive time ranges to keep the scene editor available.
+
+[Send feedback or report a bug](https://github.com/babbusandhu652-sketch/Babbu/issues/new/choose). GitHub issues are public. Use fictional examples and leave out private prompts, contact details and credentials.
 
 ## Try a 30-second repair reel
 

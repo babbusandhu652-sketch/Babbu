@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, os
+import re, os, json
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox'])
@@ -40,6 +40,24 @@ with sync_playwright() as pw:
         assert dl.value.path().read_text()==page.input_value('#prompt')
         page.click('#copy')
         page.get_by_text(re.compile('Copied!|Selected •')).wait_for(timeout=3000)
+        page.click('#sceneBtn')
+        assert page.locator('.shot').count()==3
+        page.fill('.shot:first-child textarea','Look up at the branches')
+        page.click('.shot:first-child button')
+        page.get_by_text(re.compile('Clip copied|Selected •')).wait_for(timeout=3000)
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        with page.expect_download() as scenes:
+            page.click('#json')
+        data=json.loads(scenes.value.path().read_text())
+        assert data[0]['action']=='Look up at the branches'
+        assert data[0]['prompt'].startswith('Create a 20-second')
+        assert 'Reach the branch' not in data[0]['prompt']
+        assert data[-1]['end']==60
+        page.click('#fullBtn')
+        assert 'Look up at the branches' in page.input_value('#prompt')
+        page.fill('#prompt','Freeform')
+        page.click('#sceneBtn')
+        assert page.is_visible('#prompt') and 'Restore' in page.inner_text('#status')
         assert not errors, errors
         print(width,'passed')
     browser.close()

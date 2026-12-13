@@ -6,11 +6,26 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#182923;font:15px/1.5 system-ui,sans-serif}header,main{width:min(1140px,93%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:76px;border-bottom:1px solid #d8ded6}b.logo{display:flex;gap:10px;align-items:center;font-size:22px;letter-spacing:-1px}.logo i{background:#183b32;color:#c2f67c;border-radius:11px;padding:5px 10px;font-style:normal}small,.tag{font: bold 11px monospace;letter-spacing:1px;text-transform:uppercase;color:#52685b}h1{font-size:clamp(30px,4vw,47px);letter-spacing:-.055em;margin:30px 0 5px;line-height:1.1}p{margin:0 0 22px;color:#55665c}.layout{display:grid;grid-template-columns: .93fr 1.07fr;gap:24px;align-items:start}.box{border-radius:21px;background:#fff;padding:24px;border:1px solid #dce2da;box-shadow:0 6px 20px #15351b05}label,summary{font-weight:600;font-size:14px;display:block}textarea,select,input,button{font:inherit;color:inherit;border-radius:10px;border:1px solid #d6dfd8;padding:11px 12px;background:white;max-width:100%}textarea,input,select{width:100%;display:block;margin-top:7px;font-weight:400}textarea{resize:vertical;min-height:100px}button,summary,select{cursor:pointer}button{font-size:14px;font-weight:600}button:hover{filter:brightness(.94)}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #78bfa5;outline-offset:2px}.link{color:#226651;padding:4px;border:0;background:transparent}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}.grid>*{min-width:0}summary{display:list-item}details label{margin-top:12px}details{border-top:1px solid #e5ebe6;padding:15px 0}.go{width:100%;background:#193e33;color:#ceff96;padding:15px;font-size:16px}#result{overflow:hidden;padding:0}.art{background:#12342e;position:relative;color:white}.art svg{display:block;width:100%;height:152px}.art .row{position:absolute;inset:auto 20px 15px;font:12px monospace}.art span{background:#132d28d9;border-radius:6px;padding:5px 10px}.pad{padding:21px}h2{margin:0;font-size:20px;letter-spacing:-.6px}.actions{display:flex;gap:6px}.copy{background:#c7f78d;border-color:transparent}#prompt{background:#f7f9f6;min-height:306px;font:14px/1.68 system-ui;margin:14px 0 10px;padding:15px}#meta{font:12px monospace;color:#597064}#status{color:#276544;font-size:13px}footer{text-align:center;margin:24px auto 40px;color:#607067;font-size:13px}
 @media(max-width:760px){.layout{grid-template-columns:1fr;gap:15px}.box,.pad{padding:16px}header{height:62px}.grid{gap:11px}select{padding:10px 5px}h2{font-size:17px}.art svg{height:118px}#prompt{min-height:360px}.actions button{padding:9px}textarea,input,select{font-size:16px}.tag{font-size:10px}}
+
+.switch{display:flex;background:#eff3ee;padding:4px;border-radius:12px;margin:16px 0 8px}
+.switch button{flex:1;background:transparent;border:none;padding:9px 4px;color:#486058}
+.switch [aria-pressed=true]{background:#193e33;color:#fff}
+#scenes{max-height:440px;overflow:auto;padding:3px}
+.shot{border:1px solid #dce2da;padding:12px;border-radius:14px;margin:8px 0}
+.shot textarea{min-height:76px;margin:4px 0;background:#f7f9f6;font-size:15px}
+.shot strong{font-size:13px;font-variant-numeric:tabular-nums}
+.shot button{font-size:13px}
+#clips p{font-size:13px;margin:8px 0}
+#clips .row,.pad>.row{flex-wrap:wrap}
+#feedback{color:#155842;font-weight:650}
+#guide{margin-top:16px;padding:14px;background:#f0f6ed;border-radius:12px;color:#385546;font-size:13px}
+#guide summary{font-size:13px}
+#guide ol{padding-left:16px;margin-bottom:0}
 </style>
 <header><b class="logo"><i>▶</i> Shotline</b><small>● Local templates</small></header>
 <main>
 <h1>AI video prompt generator</h1>
-<p>Turn a story idea into a timed shot list. Copy the prompt into your video tool.</p>
+<p>Plan your shots, edit each scene and copy prompts into your video tool.</p>
 <div class="layout">
 <form id="brief" class="box">
 <div class="row"><label for="idea">Your story</label><button type="button" class="link" id="sample">↻ Try an example</button></div>
@@ -49,11 +64,18 @@
 <div class="row"><span id="target"></span><span id="format"></span></div></div>
 <div class="pad">
 <div class="row"><h2>Your prompt</h2><div class="actions"><button id="save">↓ TXT</button><button id="copy" class="copy">Copy</button></div></div>
+<div class="switch" role="group" aria-label="Prompt view"><button id="fullBtn" aria-pressed="true">Full prompt</button><button id="sceneBtn" aria-pressed="false">Edit scenes</button></div>
+<section id="clips" hidden>
+<div class="row"><strong id="total"></strong><button id="json">↓ JSON</button></div>
+<p id="hint">Edit an action to update the full prompt. Copy clip includes the story, continuity and audio.</p>
+<div id="scenes"></div>
+</section>
 <textarea id="prompt" aria-label="Editable generated prompt" spellcheck="false"></textarea>
 <div class="row"><span id="meta"></span><span id="status" role="status"></span></div>
 <button class="link" id="undo" hidden>↶ Restore previous prompt</button>
+<details id="guide"><summary>How to use separate clips</summary><ol><li>Choose a timeline and generate your prompt.</li><li>Open Edit scenes. Give each clip one clear action.</li><li>Copy a clip into your video tool. Where supported, use the previous clip’s last frame as the next reference.</li><li>Check the target tool’s duration limits. For dialogue, keep the spoken line only in its intended clip.</li></ol></details>
 </div></section></div>
-<footer><a style="color:inherit" href="https://github.com/babbusandhu652-sketch/Babbu" target="_blank" rel="noopener">Source on GitHub</a> · MIT licence. No sign-in or API key. Check duration and resolution support in your video tool.</footer>
+<footer><a id="feedback" href="https://github.com/babbusandhu652-sketch/Babbu/issues/new/choose" target="_blank" rel="noopener">Give feedback on GitHub ↗</a> · <a style="color:inherit" href="https://github.com/babbusandhu652-sketch/Babbu" target="_blank" rel="noopener">Source on GitHub</a> · MIT licence. No sign-in or API key. Check duration and resolution support in your video tool.</footer>
 </main>
 <script>
 'use strict';
@@ -113,7 +135,85 @@ function build(v){
  const body=[v.idea,look+' '+cameras[v.camera]+'. '+mode,'CONTINUITY\nKeep subject identity, proportions, props, light direction and geography consistent. '+v.lock,'TIMELINE\n'+shots.join('\n'),'AUDIO\n'+audio,'AVOID\nMorphing, duplicated subjects, flicker, impossible contact, sudden location changes, captions and watermarks. '+v.avoid];
  return [body.join('\n\n'),actions.length];
 }
+
+function parseTimeline(text){
+ const marker='\n\nTIMELINE\n',start=text.indexOf(marker),finish=text.indexOf('\n\nAUDIO\n',start);
+ if(start<0||finish<start)return null;
+ const header=text.slice(0,start),tail=text.slice(finish);
+ const rows=text.slice(start+marker.length,finish).split('\n');
+ const duration=header.match(/^Create a (\d+)-second /);
+ if(!duration)return null;
+ let end=0;
+ const items=[];
+ for(const line of rows){
+   const m=line.match(/^(\d+)–(\d+)s\s+(.*)$/);
+   if(!m||Number(m[1])!==end||Number(m[2])<=end||!m[3].trim())return null;
+   items.push({start:end,end:Number(m[2]),action:m[3],time:m[1]+'–'+m[2]+'s'});
+   end=Number(m[2]);
+ }
+ return end===Number(duration[1])?{header,marker,tail,items}:null;
+}
+function clipText(plan,i){
+ const {start,end,action}=plan.items[i];
+ const header=plan.header.replace(/^Create a [0-9]+-second /,'Create a '+(end-start)+'-second ');
+ return header+'\n\nFILM ONLY THIS ACTION\n'+action+'\nUse the story above as context. Keep the framing and movement consistent.'+plan.tail;
+}
 function count(){$('meta').textContent=$('prompt').value.length+' characters'}
+function download(name,text,type){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+async function copyText(text,clip=false){
+ try{
+   await navigator.clipboard.writeText(text);
+   $('status').textContent=clip?'Clip copied':'Copied!';
+ }catch{
+   if(clip){
+     const box=document.createElement('textarea');box.value=text;
+     box.setAttribute('aria-label','Clip to copy');box.readOnly=true;
+     const close=document.createElement('button');close.textContent='Close';
+     close.onclick=()=>{box.remove();close.remove()};
+     $('clips').prepend(box,close);box.focus();box.select();
+   }else{showScenes(false);$('prompt').select()}
+   $('status').textContent='Selected • choose Copy';
+ }
+}
+function showScenes(on){
+ const plan=on?parseTimeline($('prompt').value):null;
+ if(on&&!plan){
+   $('status').textContent='Restore the timeline format or regenerate first.';
+   return;
+ }
+ $('clips').hidden=!on;$('prompt').hidden=on;
+ $('prompt').style.display=on?'none':'block';
+ $('fullBtn').setAttribute('aria-pressed',String(!on));
+ $('sceneBtn').setAttribute('aria-pressed',String(on));
+ $('copy').textContent=on?'Copy all':'Copy';
+ if(!on)return;
+ $('scenes').replaceChildren();
+ $('total').textContent=plan.items.length+' scenes';
+ plan.items.forEach((item,i)=>{
+   const row=document.createElement('div');row.className='shot';
+   const top=document.createElement('div');top.className='row';
+   const label=document.createElement('strong');label.textContent=(i+1)+' / '+item.time;
+   const button=document.createElement('button');button.textContent='Copy clip';button.className='link';
+   const field=document.createElement('textarea');field.value=item.action;
+   field.setAttribute('aria-label','Scene '+(i+1));field.rows=2;
+   field.oninput=()=>{
+     item.action=field.value.replace(/[\r\n]+/g,' ').trim();
+     $('prompt').value=plan.header+plan.marker+plan.items.map(x=>x.time+'  '+x.action).join('\n')+plan.tail;
+     count();$('status').textContent='Scene updated';
+   };
+   field.onblur=()=>{if(!item.action){field.value='Hold the current shot.';field.oninput()}};
+   button.onclick=()=>copyText(clipText(plan,i),true);
+   top.append(label,button);row.append(top,field);$('scenes').append(row);
+ });
+ $('scenes').scrollTop=0;
+ $('json').onclick=()=>download('shotline-scenes.json',JSON.stringify(plan.items.map((item,i)=>({...item,prompt:clipText(plan,i)})),null,2),'application/json');
+}
+$('sceneBtn').onclick=()=>showScenes(true);
+$('fullBtn').onclick=()=>showScenes(false);
 function generate(e){
  e?.preventDefault();
  const v={};for(const el of $('brief').querySelectorAll('input,textarea,select'))v[el.id]=['camera','sound','model','style'].includes(el.id)?el.selectedIndex:el.value.trim();
@@ -128,14 +228,14 @@ function generate(e){
  $('target').textContent=$('model').value+' / '+n+' beats';
  $('format').textContent=v.seconds+'s · '+v.ratio+' · '+v.quality;
  $('prompt').value='Create a '+v.seconds+'-second '+v.ratio+' video at '+v.quality+'.\n\n'+body;
- $('prompt').scrollTop=0;count();$('status').textContent='Ready to edit';
+ showScenes(false);$('prompt').scrollTop=0;count();$('status').textContent='Ready to edit';
  if(e&&innerWidth<=760)$('result').scrollIntoView();
  }catch(error){$('warning').textContent=error.message;$('beats').closest('details').open=true;$('beats').focus();$('beats').setCustomValidity(error.message);$('beats').reportValidity();$('beats').setCustomValidity('')}
 }
 $('undo').onclick=()=>{
  if(!previous)return;
  $('prompt').value=previous[0];$('target').textContent=previous[1];$('format').textContent=previous[2];
- $('status').textContent='Output restored';$('undo').hidden=true;previous=null;count();
+ showScenes(false);$('status').textContent='Output restored';$('undo').hidden=true;previous=null;count();
 };
 $('sample').onclick=()=>{
  const [style,camera,idea,ending]=examples[next++%examples.length];
@@ -145,13 +245,8 @@ $('sample').onclick=()=>{
 $('brief').onsubmit=generate;
 $('brief').oninput=()=>{$('warning').textContent='';$('status').textContent='Regenerate to update'};
 $('prompt').oninput=()=>{count();$('status').textContent='Edited'};
-$('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText($('prompt').value);$('status').textContent='Copied!'}
- catch{$('prompt').select();$('status').textContent='Selected • choose Copy'}
-};
-$('save').onclick=()=>{
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('prompt').value],{type:'text/plain;charset=utf-8'}));a.download='shotline-prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
-};
+$('copy').onclick=()=>copyText($('prompt').value);
+$('save').onclick=()=>download('shotline-prompt.txt',$('prompt').value,'text/plain;charset=utf-8');
 for(const opt of $('seconds').options){opt.value=opt.text;opt.text+=' sec'}
 next=3;$('sample').click();
 </script>

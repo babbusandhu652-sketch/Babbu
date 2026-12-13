@@ -19,3 +19,17 @@ v.beats='Approach\nClimb';
 assert(build(v)[0].includes('40–60s  It curls up.'));
 assert.throws(()=>build({...v,seconds:8,beats:'One\nTwo\nThree\nFour'}),/Allow/);
 console.log(count,'combinations and custom beats passed');
+const {parseTimeline,clipText}=require('node:vm').runInNewContext(source.split('function count')[0]+';({parseTimeline,clipText})',{document:{getElementById:()=>({})}});
+for(const seconds of [8,10,15,30,45,60])for(const pace of ['auto','3','5']){
+ const [body,n]=build({...v,seconds,pace,beats:''});
+ const text='Create a '+seconds+'-second 9:16 video at 1080p.\n\n'+body;
+ const plan=parseTimeline(text);
+ assert.equal(plan.items.length,n);
+ plan.items.forEach(({start,end,action},i)=>{
+   const prompt=clipText(plan,i);
+   assert(prompt.startsWith('Create a '+(end-start)+'-second '));
+   assert(prompt.includes(action)&&prompt.includes(v.lock));
+ });
+ assert.equal(parseTimeline(text.replace('00–','01–')),null);
+}
+console.log('Scene parser and clip exports passed');
