@@ -7,7 +7,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#182923;font:15px/1.5 system-ui,sans-serif}header,main{width:min(1140px,93%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:76px;border-bottom:1px solid #d8ded6}b.logo{display:flex;gap:10px;align-items:center;font-size:22px;letter-spacing:-1px}.logo i{background:#183b32;color:#c2f67c;border-radius:11px;padding:5px 10px;font-style:normal}small,.tag{font: bold 11px monospace;letter-spacing:1px;text-transform:uppercase;color:#52685b}h1{font-size:clamp(30px,4vw,47px);letter-spacing:-.055em;margin:30px 0 5px;line-height:1.1}p{margin:0 0 22px;color:#55665c}.layout{display:grid;grid-template-columns: .93fr 1.07fr;gap:24px;align-items:start}.box{border-radius:21px;background:#fff;padding:24px;border:1px solid #dce2da;box-shadow:0 6px 20px #15351b05}label,summary{font-weight:600;font-size:14px;display:block}textarea,select,input,button{font:inherit;color:inherit;border-radius:10px;border:1px solid #d6dfd8;padding:11px 12px;background:white;max-width:100%}textarea,input,select{width:100%;display:block;margin-top:7px;font-weight:400}textarea{resize:vertical;min-height:100px}button,summary,select{cursor:pointer}button{font-size:14px;font-weight:600}button:hover{filter:brightness(.94)}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #78bfa5;outline-offset:2px}.link{color:#226651;padding:4px;border:0;background:transparent}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}.grid>*{min-width:0}summary{display:list-item}details label{margin-top:12px}details{border-top:1px solid #e5ebe6;padding:15px 0}.go{width:100%;background:#193e33;color:#ceff96;padding:15px;font-size:16px}#result{overflow:hidden;padding:0}.art{background:#12342e;position:relative;color:white}.art svg{display:block;width:100%;height:152px}.art .row{position:absolute;inset:auto 20px 15px;font:12px monospace}.art span{background:#132d28d9;border-radius:6px;padding:5px 10px}.pad{padding:21px}h2{margin:0;font-size:20px;letter-spacing:-.6px}.actions{display:flex;gap:6px}.copy{background:#c7f78d;border-color:transparent}#prompt{background:#f7f9f6;min-height:306px;font:14px/1.68 system-ui;margin:14px 0 10px;padding:15px}#meta{font:12px monospace;color:#597064}#status{color:#276544;font-size:13px}footer{text-align:center;margin:24px auto 40px;color:#607067;font-size:13px}
 @media(max-width:760px){.layout{grid-template-columns:1fr;gap:15px}.box,.pad{padding:16px}header{height:62px}.grid{gap:11px}select{padding:10px 5px}h2{font-size:17px}.art svg{height:118px}#prompt{min-height:360px}.actions button{padding:9px}textarea,input,select{font-size:16px}.tag{font-size:10px}}
 </style>
-<header><b class="logo"><i>▶</i> Shotline</b><small>● Offline ready</small></header>
+<header><b class="logo"><i>▶</i> Shotline</b><small>● Local templates</small></header>
 <main>
 <h1>AI video prompt generator</h1>
 <p>Turn a story idea into a timed shot list. Copy the prompt into your video tool.</p>
@@ -23,15 +23,17 @@
 <label>Resolution<select id="quality"><option>480p</option><option>720p</option><option selected>1080p</option><option>4K</option></select></label>
 <label>Camera<select id="camera"><option>Telephoto</option><option>Phone camera</option><option>Tracking</option><option>Locked tripod</option><option>Macro</option></select></label>
 </div>
+<label style="margin-bottom:14px">Timeline
+<select id="pace"><option value="auto">Automatic pacing</option><option value="5">Every 5 seconds</option><option value="3">Every 3 seconds</option></select></label>
 <label>Final reveal (optional)<input id="ending" maxlength="400" placeholder="What happens in the last shot?"></label>
 <details><summary>Continuity, action beats & audio</summary>
 <label>Keep consistent<input id="lock" maxlength="500" placeholder="Outfit, markings, object positions"></label>
-<label>Specific actions, one per line<textarea id="beats" maxlength="2000" placeholder="Optional. Each line becomes one timed beat."></textarea></label>
+<label>Custom actions (override pacing), one per line<textarea id="beats" maxlength="2000" placeholder="Optional. One action per line. Custom actions override timeline pacing."></textarea></label>
 <label>Sound<select id="sound"><option>Natural ambience</option><option>Music and effects</option><option>Silent</option><option>Dialogue</option></select></label>
 <label>Exact spoken line (Dialogue only)<input id="speech" maxlength="300"></label>
 <label>Avoid<input id="avoid" maxlength="400" placeholder="Extra objects, jump cuts…"></label>
 </details>
-<button class="go">Generate prompt &nbsp; →</button>
+<div id="warning" role="alert" style="color:#943318"></div><button class="go">Generate prompt &nbsp; →</button>
 </form>
 <section id="result" class="box">
 <div class="art">
@@ -49,8 +51,9 @@
 <div class="row"><h2>Your prompt</h2><div class="actions"><button id="save">↓ TXT</button><button id="copy" class="copy">Copy</button></div></div>
 <textarea id="prompt" aria-label="Editable generated prompt" spellcheck="false"></textarea>
 <div class="row"><span id="meta"></span><span id="status" role="status"></span></div>
+<button class="link" id="undo" hidden>↶ Restore previous prompt</button>
 </div></section></div>
-<footer>Built with local templates. No sign-in or API key. Check duration and resolution support in your video tool.</footer>
+<footer><a style="color:inherit" href="https://github.com/babbusandhu652-sketch/Babbu" target="_blank" rel="noopener">Source on GitHub</a> · MIT licence. No sign-in or API key. Check duration and resolution support in your video tool.</footer>
 </main>
 <script>
 'use strict';
@@ -70,19 +73,40 @@ const examples=[
 [3,1,'A toddler offers Dad the last strawberry in a sunny kitchen.','She splits it in two and gives Dad the bigger half.'],
 [0,0,'A red fox follows tiny tracks across a snowy clearing at sunrise.','A field mouse peeks out of the snow and the fox tilts its head.']
 ];
-let next=0;
+let next=0,previous=null;
+const transitions=[
+ 'Keep the previous motion visible while revealing a new detail',
+ 'Follow the subject’s response without changing screen direction',
+ 'Show the immediate physical consequence in a tighter frame',
+ 'Let the action continue into the next part of the same space',
+ 'Shift attention to the changing surroundings, keeping the subject in frame',
+ 'Return focus to the subject’s next deliberate movement',
+ 'Hold on the small change that leads into the next action'
+];
+function paced(parts,n){
+ if(n<=6)return ({2:[0,4],3:[0,2,4],4:[0,2,4,5],5:[0,1,2,4,5],6:[0,1,2,3,4,5]})[n].map(i=>parts[i]);
+ const result=[parts[0]];
+ let extra=0;
+ for(let i=1;i<n-2;i++){
+   const phase=Math.floor(i*4/(n-2));
+   result.push(phase>Math.floor((i-1)*4/(n-2))?parts[phase]:transitions[extra++%transitions.length]);
+ }
+ return result.concat(parts.slice(4));
+}
 $('idea').oninput=()=>{if(examples.some(x=>x[3]===$('ending').value))$('ending').value=''};
 
 function build(v){
  const [look,...parts]=styles[v.style],fx=parts.pop(),duration=Number(v.seconds);
  let actions=v.beats.split(/\n/).map(s=>s.trim()).filter(Boolean);
+ const step=!actions.length && v.pace && v.pace!=='auto'?Number(v.pace):0;
+ if(step)actions=paced(parts,Math.ceil(duration/step));
  if(!actions.length) actions=duration<=10?[parts[0],parts[2],parts[4]]:duration<=15?[parts[0],parts[2],parts[4],parts[5]]:parts.slice();
  if(v.ending){
    if(v.beats.trim())actions.push(v.ending);
-   else actions[actions.length-(duration>10?2:1)]=v.ending;
+   else actions[actions.length-(actions.length>=4?2:1)]=v.ending;
  }
- if(actions.length>Math.floor(duration/2))throw Error('Allow 2 seconds per beat. Shorten the list or increase duration.');
- const time=i=>String(Math.round(i*duration/actions.length)).padStart(2,'0');
+ if(!step && actions.length>Math.floor(duration/2))throw Error('Allow 2 seconds per beat. Shorten the list or increase duration.');
+ const time=i=>String(step?Math.min(i*step,duration)-(i===actions.length-1&&duration%step===1?1:0):Math.round(i*duration/actions.length)).padStart(2,'0');
  const shots=actions.map((action,i)=>time(i)+'–'+time(i+1)+'s  '+action);
  const audio=['Location audio only: '+fx+'. No speech or music.','Use an original instrumental pulse under '+fx+'. Sync accents to movement. No speech.','No audio.',v.speech?'Speak exactly once: “'+v.speech+'” Match lips and timing.':'Use brief natural dialogue that fits the action.'][v.sound];
  const mode=['Write the action as one connected sequence. Carry motion across beat boundaries.','Keep a single focal action in frame at a time. Minimize camera changes.','Use connected shots. Match the last pose and screen direction across cuts.','Treat each beat as a clip. Use the preceding end frame as the next starting reference.','Keep transitions motivated by the action.'][v.model];
@@ -93,23 +117,33 @@ function count(){$('meta').textContent=$('prompt').value.length+' characters'}
 function generate(e){
  e?.preventDefault();
  const v={};for(const el of $('brief').querySelectorAll('input,textarea,select'))v[el.id]=['camera','sound','model','style'].includes(el.id)?el.selectedIndex:el.value.trim();
- if(!v.idea){$('idea').focus();return}
+ $('warning').textContent='';
+ if(!v.idea){$('warning').textContent='Enter a story first.';$('idea').focus();return}
  try{
  const [body,n]=build(v);
+ if($('prompt').value){
+   previous=['prompt','target','format'].map(k=>k==='prompt'?$(k).value:$(k).textContent);
+   $('undo').hidden=false;
+ }
  $('target').textContent=$('model').value+' / '+n+' beats';
  $('format').textContent=v.seconds+'s · '+v.ratio+' · '+v.quality;
  $('prompt').value='Create a '+v.seconds+'-second '+v.ratio+' video at '+v.quality+'.\n\n'+body;
  $('prompt').scrollTop=0;count();$('status').textContent='Ready to edit';
  if(e&&innerWidth<=760)$('result').scrollIntoView();
- }catch(error){$('beats').closest('details').open=true;$('beats').focus();$('beats').setCustomValidity(error.message);$('beats').reportValidity();$('beats').setCustomValidity('')}
+ }catch(error){$('warning').textContent=error.message;$('beats').closest('details').open=true;$('beats').focus();$('beats').setCustomValidity(error.message);$('beats').reportValidity();$('beats').setCustomValidity('')}
 }
+$('undo').onclick=()=>{
+ if(!previous)return;
+ $('prompt').value=previous[0];$('target').textContent=previous[1];$('format').textContent=previous[2];
+ $('status').textContent='Output restored';$('undo').hidden=true;previous=null;count();
+};
 $('sample').onclick=()=>{
  const [style,camera,idea,ending]=examples[next++%examples.length];
  $('style').selectedIndex=style;$('camera').selectedIndex=camera;$('idea').value=idea;$('ending').value=ending;
- $('beats').value='';$('lock').value='';generate()
+ generate()
 };
 $('brief').onsubmit=generate;
-$('brief').oninput=()=>{$('status').textContent='Regenerate to update'};
+$('brief').oninput=()=>{$('warning').textContent='';$('status').textContent='Regenerate to update'};
 $('prompt').oninput=()=>{count();$('status').textContent='Edited'};
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('prompt').value);$('status').textContent='Copied!'}

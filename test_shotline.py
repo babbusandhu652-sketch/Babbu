@@ -22,6 +22,14 @@ with sync_playwright() as pw:
             assert spans[0][0]=='00' and int(spans[-1][1])==seconds
             assert all(a[1]==b[0] for a,b in zip(spans,spans[1:]))
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.select_option('#seconds','30')
+        page.select_option('#pace','5')
+        page.fill('#prompt','Keep this edit')
+        page.click('.go')
+        assert '25–30s' in page.input_value('#prompt')
+        page.click('#undo')
+        assert page.input_value('#prompt')=='Keep this edit'
+        page.select_option('#seconds','60')
         page.click('summary')
         page.fill('#beats','Start climbing\nReach the branch')
         page.fill('#ending','Curl up.')
