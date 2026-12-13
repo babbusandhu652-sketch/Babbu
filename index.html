@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shotline • AI Video Prompt Generator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#182923;font:15px/1.5 system-ui,sans-serif}header,main{width:min(1140px,93%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:76px;border-bottom:1px solid #d8ded6}b.logo{display:flex;gap:10px;align-items:center;font-size:22px;letter-spacing:-1px}.logo i{background:#183b32;color:#c2f67c;border-radius:11px;padding:5px 10px;font-style:normal}small,.tag{font: bold 11px monospace;letter-spacing:1px;text-transform:uppercase;color:#52685b}h1{font-size:clamp(30px,4vw,47px);letter-spacing:-.055em;margin:30px 0 5px;line-height:1.1}p{margin:0 0 22px;color:#55665c}.layout{display:grid;grid-template-columns: .93fr 1.07fr;gap:24px;align-items:start}.box{border-radius:21px;background:#fff;padding:24px;border:1px solid #dce2da;box-shadow:0 6px 20px #15351b05}label,summary{font-weight:600;font-size:14px;display:block}textarea,select,input,button{font:inherit;color:inherit;border-radius:10px;border:1px solid #d6dfd8;padding:11px 12px;background:white;max-width:100%}textarea,input,select{width:100%;display:block;margin-top:7px;font-weight:400}textarea{resize:vertical;min-height:100px}button,summary,select{cursor:pointer}button{font-size:14px;font-weight:600}button:hover{filter:brightness(.94)}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #78bfa5;outline-offset:2px}.link{color:#226651;padding:4px;border:0;background:transparent}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}.grid>*{min-width:0}summary{display:list-item}details label{margin-top:12px}details{border-top:1px solid #e5ebe6;padding:15px 0}.go{width:100%;background:#193e33;color:#ceff96;padding:15px;font-size:16px}#result{overflow:hidden;padding:0}.art{background:#12342e;position:relative;color:white}.art svg{display:block;width:100%;height:152px}.art .row{position:absolute;inset:auto 20px 15px;font:12px monospace}.art span{background:#132d28d9;border-radius:6px;padding:5px 10px}.pad{padding:21px}h2{margin:0;font-size:20px;letter-spacing:-.6px}.actions{display:flex;gap:6px}.copy{background:#c7f78d;border-color:transparent}#prompt{background:#f7f9f6;min-height:306px;font:14px/1.68 system-ui;margin:14px 0 10px;padding:15px}#meta{font:12px monospace;color:#597064}#status{color:#276544;font-size:13px}footer{text-align:center;margin:24px auto 40px;color:#607067;font-size:13px}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:15px}.box,.pad{padding:16px}header{height:62px}.grid{gap:11px}select{padding:10px 5px}h2{font-size:17px}.art svg{height:118px}#prompt{min-height:360px}.actions button{padding:9px}textarea,input,select{font-size:16px}.tag{font-size:10px}}
+</style>
+<header><b class="logo"><i>▶</i> Shotline</b><small>● Offline ready</small></header>
+<main>
+<h1>AI video prompt generator</h1>
+<p>Turn a story idea into a timed shot list. Copy the prompt into your video tool.</p>
+<div class="layout">
+<form id="brief" class="box">
+<div class="row"><label for="idea">Your story</label><button type="button" class="link" id="sample">↻ Try an example</button></div>
+<textarea id="idea" required maxlength="1500" placeholder="Who is on screen? Where are they? What changes?"></textarea>
+<div class="grid">
+<label>Video tool<select id="model"><option>Seedance 2.5</option><option>Seedance 2.0</option><option>Happy WAN</option><option>Google Flow</option><option>Other</option></select></label>
+<label>Story style<select id="style"><option>Wildlife</option><option>DIY repair</option><option>3D comedy</option><option>Family moment</option><option>Documentary</option><option>Cinematic</option></select></label>
+<label>Duration<select id="seconds"><option>8</option><option>10</option><option>15</option><option selected>30</option><option>45</option><option>60</option></select></label>
+<label>Aspect ratio<select id="ratio"><option>9:16</option><option>16:9</option><option>1:1</option><option>4:5</option></select></label>
+<label>Resolution<select id="quality"><option>480p</option><option>720p</option><option selected>1080p</option><option>4K</option></select></label>
+<label>Camera<select id="camera"><option>Telephoto</option><option>Phone camera</option><option>Tracking</option><option>Locked tripod</option><option>Macro</option></select></label>
+</div>
+<label>Final reveal (optional)<input id="ending" maxlength="400" placeholder="What happens in the last shot?"></label>
+<details><summary>Continuity, action beats & audio</summary>
+<label>Keep consistent<input id="lock" maxlength="500" placeholder="Outfit, markings, object positions"></label>
+<label>Specific actions, one per line<textarea id="beats" maxlength="2000" placeholder="Optional. Each line becomes one timed beat."></textarea></label>
+<label>Sound<select id="sound"><option>Natural ambience</option><option>Music and effects</option><option>Silent</option><option>Dialogue</option></select></label>
+<label>Exact spoken line (Dialogue only)<input id="speech" maxlength="300"></label>
+<label>Avoid<input id="avoid" maxlength="400" placeholder="Extra objects, jump cuts…"></label>
+</details>
+<button class="go">Generate prompt &nbsp; →</button>
+</form>
+<section id="result" class="box">
+<div class="art">
+<svg viewBox="0 0 600 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#79b5ab"/><stop offset=".69" stop-color="#ffe0a6"/></linearGradient><path id="tree" d="M0 0l-6 17h3l-7 15h5l-9 18h28L5 32h5L3 17h3Z"/></defs>
+<path fill="url(#sky)" d="M0 0h600v160H0z"/><circle cx="390" cy="64" r="43" fill="#fff7c0"/>
+<path fill="#7e9e88" d="M0 67L90 26 191 85 281 38 403 95 516 46 600 72V160H0"/>
+<path fill="#437667" d="M0 71L91 52Q205 124 361 104L537 53 600 70V160H0"/>
+<path fill="#24594c" d="M0 72Q201 114 298 144L600 55V160H0"/>
+<g fill="#113b35"><use href="#tree" transform="translate(75 21)scale(2.4)"/><use href="#tree" transform="translate(117 58)scale(1.6)"/><use href="#tree" transform="translate(148 79)"/><use href="#tree" transform="translate(490 57)scale(1.3)"/><use href="#tree" transform="translate(545 9)scale(2.1)"/><path d="M0 85Q280 180 600 72V160H0"/></g>
+<path d="M20 36V18h19m522 0h19v18M284 80h32m-16-16v32" stroke="white" stroke-width="1.5" fill="none"/>
+</svg>
+<div class="row"><span id="target"></span><span id="format"></span></div></div>
+<div class="pad">
+<div class="row"><h2>Your prompt</h2><div class="actions"><button id="save">↓ TXT</button><button id="copy" class="copy">Copy</button></div></div>
+<textarea id="prompt" aria-label="Editable generated prompt" spellcheck="false"></textarea>
+<div class="row"><span id="meta"></span><span id="status" role="status"></span></div>
+</div></section></div>
+<footer>Built with local templates. No sign-in or API key. Check duration and resolution support in your video tool.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const styles=[
+['Record patient, realistic animal behaviour in available light.','Open on a small movement that catches the animal’s attention','Follow its gaze toward the source','Track a cautious approach with accurate weight shifts','Pause on an ear flick or change in posture','Reveal the source in the same landscape','Hold on a natural reaction','wind and soft ground contact'],
+['Show a credible repair in close detail. Preserve surface grain.','Start on the damaged area','Show the material and tool beside the defect','Show the first precise contact','Track gradual progress across the surface','Remove excess material to reveal the repair','Match the opening angle for comparison','tool contact and room tone'],
+['Use original stylized 3D characters with expressive poses and convincing inertia.','Start in the middle of an awkward action','Show the character’s confident plan','Let the plan work for a moment','Introduce one visible complication','Pay off the mistake with harmless slapstick','Hold a deadpan reaction','comic foley timed to contact'],
+['Capture a candid family moment at eye level.','Open on a curious expression','Reveal the object of attention','Show a small choice through a gesture','Pause on a surprised response','Show an unexpected but affectionate decision','End on shared laughter','quiet household sounds'],
+['Use observational documentary framing. Keep factual claims within the brief.','Open on a telling physical detail','Widen to establish its context','Show the process behind it','Focus on a visible change','Reveal the consequence','Hold the clearest evidence','location sound'],
+['Use restrained film lighting and motivated camera movement.','Open on an unresolved action','Establish the direction of movement','Follow the subject toward the goal','Let an obstacle interrupt the movement','Resolve the central action','Hold the emotional aftermath','subtle environmental sound']
+];
+const cameras=['Observe from a distance with gentle pans','Use slight handheld drift and natural autofocus','Move alongside the subject at matching speed','Keep the viewpoint fixed and stage action within the frame','Keep focus on the contact plane with shallow depth of field'];
+const examples=[
+[1,4,'A maker repairs a chip on the edge of a walnut desk.','Side light reveals the continuous grain.'],
+[2,2,'A tiny penguin tries to deliver a tower of pancakes across an ice rink.','The pancakes land neatly on a waiting plate.'],
+[3,1,'A toddler offers Dad the last strawberry in a sunny kitchen.','She splits it in two and gives Dad the bigger half.'],
+[0,0,'A red fox follows tiny tracks across a snowy clearing at sunrise.','A field mouse peeks out of the snow and the fox tilts its head.']
+];
+let next=0;
+$('idea').oninput=()=>{if(examples.some(x=>x[3]===$('ending').value))$('ending').value=''};
+
+function build(v){
+ const [look,...parts]=styles[v.style],fx=parts.pop(),duration=Number(v.seconds);
+ let actions=v.beats.split(/\n/).map(s=>s.trim()).filter(Boolean);
+ if(!actions.length) actions=duration<=10?[parts[0],parts[2],parts[4]]:duration<=15?[parts[0],parts[2],parts[4],parts[5]]:parts.slice();
+ if(v.ending){
+   if(v.beats.trim())actions.push(v.ending);
+   else actions[actions.length-(duration>10?2:1)]=v.ending;
+ }
+ if(actions.length>Math.floor(duration/2))throw Error('Allow 2 seconds per beat. Shorten the list or increase duration.');
+ const time=i=>String(Math.round(i*duration/actions.length)).padStart(2,'0');
+ const shots=actions.map((action,i)=>time(i)+'–'+time(i+1)+'s  '+action);
+ const audio=['Location audio only: '+fx+'. No speech or music.','Use an original instrumental pulse under '+fx+'. Sync accents to movement. No speech.','No audio.',v.speech?'Speak exactly once: “'+v.speech+'” Match lips and timing.':'Use brief natural dialogue that fits the action.'][v.sound];
+ const mode=['Write the action as one connected sequence. Carry motion across beat boundaries.','Keep a single focal action in frame at a time. Minimize camera changes.','Use connected shots. Match the last pose and screen direction across cuts.','Treat each beat as a clip. Use the preceding end frame as the next starting reference.','Keep transitions motivated by the action.'][v.model];
+ const body=[v.idea,look+' '+cameras[v.camera]+'. '+mode,'CONTINUITY\nKeep subject identity, proportions, props, light direction and geography consistent. '+v.lock,'TIMELINE\n'+shots.join('\n'),'AUDIO\n'+audio,'AVOID\nMorphing, duplicated subjects, flicker, impossible contact, sudden location changes, captions and watermarks. '+v.avoid];
+ return [body.join('\n\n'),actions.length];
+}
+function count(){$('meta').textContent=$('prompt').value.length+' characters'}
+function generate(e){
+ e?.preventDefault();
+ const v={};for(const el of $('brief').querySelectorAll('input,textarea,select'))v[el.id]=['camera','sound','model','style'].includes(el.id)?el.selectedIndex:el.value.trim();
+ if(!v.idea){$('idea').focus();return}
+ try{
+ const [body,n]=build(v);
+ $('target').textContent=$('model').value+' / '+n+' beats';
+ $('format').textContent=v.seconds+'s · '+v.ratio+' · '+v.quality;
+ $('prompt').value='Create a '+v.seconds+'-second '+v.ratio+' video at '+v.quality+'.\n\n'+body;
+ $('prompt').scrollTop=0;count();$('status').textContent='Ready to edit';
+ if(e&&innerWidth<=760)$('result').scrollIntoView();
+ }catch(error){$('beats').closest('details').open=true;$('beats').focus();$('beats').setCustomValidity(error.message);$('beats').reportValidity();$('beats').setCustomValidity('')}
+}
+$('sample').onclick=()=>{
+ const [style,camera,idea,ending]=examples[next++%examples.length];
+ $('style').selectedIndex=style;$('camera').selectedIndex=camera;$('idea').value=idea;$('ending').value=ending;
+ $('beats').value='';$('lock').value='';generate()
+};
+$('brief').onsubmit=generate;
+$('brief').oninput=()=>{$('status').textContent='Regenerate to update'};
+$('prompt').oninput=()=>{count();$('status').textContent='Edited'};
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('prompt').value);$('status').textContent='Copied!'}
+ catch{$('prompt').select();$('status').textContent='Selected • choose Copy'}
+};
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('prompt').value],{type:'text/plain;charset=utf-8'}));a.download='shotline-prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+for(const opt of $('seconds').options){opt.value=opt.text;opt.text+=' sec'}
+next=3;$('sample').click();
+</script>
+</html>
