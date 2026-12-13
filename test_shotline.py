@@ -1,0 +1,37 @@
+from pathlib import Path
+import re, os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox'])
+    for width in [360,1280]:
+        page=browser.new_page(viewport={'width':width,'height':850})
+        errors=[]
+        page.on('pageerror',lambda e: errors.append(str(e)))
+        page.goto(Path('index.html').resolve().as_uri())
+        assert 'fox' in page.input_value('#prompt')
+        page.fill('#idea','A kitten climbs a tree.')
+        assert not page.input_value('#ending')
+        for i,seconds in enumerate([8,10,15,30,45,60]):
+            page.select_option('#model',index=i%5)
+            page.select_option('#style',index=i)
+            page.select_option('#seconds',str(seconds))
+            page.click('.go')
+            prompt=page.input_value('#prompt')
+            assert 'kitten' in prompt and 'fox' not in prompt
+            spans=re.findall(r'^(\d+)–(\d+)s',prompt,re.M)
+            assert spans[0][0]=='00' and int(spans[-1][1])==seconds
+            assert all(a[1]==b[0] for a,b in zip(spans,spans[1:]))
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.click('summary')
+        page.fill('#beats','Start climbing\nReach the branch')
+        page.fill('#ending','Curl up.')
+        page.click('.go')
+        assert '40–60s  Curl up.' in page.input_value('#prompt')
+        with page.expect_download() as dl:
+            page.click('#save')
+        assert dl.value.path().read_text()==page.input_value('#prompt')
+        page.click('#copy')
+        page.get_by_text(re.compile('Copied!|Selected •')).wait_for(timeout=3000)
+        assert not errors, errors
+        print(width,'passed')
+    browser.close()
